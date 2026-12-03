@@ -1,3 +1,5 @@
+const prisma = require('../lib/prisma');
+
 exports.crear = async (req, res, next) => {
   try {
     const nuevo = await prisma.producto.create({

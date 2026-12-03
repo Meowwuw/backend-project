@@ -1,10 +1,14 @@
+require("dotenv").config();
+
 const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const openapi = require("./docs/openapi");
-const productosController = require("./src/controllers/productosController");
+const productosController = require("./src/controllers/productos.controllers");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 //POST
