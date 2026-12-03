@@ -1,21 +1,22 @@
 const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const openapi = require("./docs/openapi");
+const productosController = require("./src/controllers/productosController");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
+//POST
+app.post("/api/productos", productosController.crear);
 
 app.get("/api/saludo", (req, res) => {
   res.json({ mensaje: "Hola desde mi API" });
 });
-
 // Nivel 1
 app.get("/api/yo", (req, res) => {
   res.json({ nombre: "Juan Pérez", carrera: "Desarrollo de Software" });
 });
-
 // Nivel 2
 app.get("/api/edad/:anio", (req, res) => {
   const anio = Number(req.params.anio);
