@@ -13,6 +13,8 @@ app.use(express.json());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 //POST
 app.post("/api/productos", productosController.crear);
+app.put("/api/productos/:id", productosController.actualizar);
+app.delete("/api/productos/:id", productosController.eliminar);
 
 app.get("/api/saludo", (req, res) => {
   res.json({ mensaje: "Hola desde mi API" });

@@ -6,9 +6,9 @@ module.exports = {
     description: "Backend Developer Web · SENATI Pucallpa",
   },
   paths: {
-    "/api/saludo": {
+    "/apiI/productos": {
       get: {
-        tags: ["General"],
+        tags: ["GET"],
         summary: "Devuelve un saludo",
         responses: {
           200: {
@@ -22,49 +22,83 @@ module.exports = {
         },
       },
     },
-    "/api/yo": {
-      get: {
-        tags: ["Nivel 1"],
-        summary: "Devuelve tu nombre y carrera",
-        responses: {
-          200: {
-            description: "Datos del estudiante",
-            content: {
-              "application/json": {
-                example: { nombre: "Juan Pérez", carrera: "Desarrollo de Software" },
+    "/api/productos": {
+      post: {
+        tags: ["POST"],
+        summary: "Crea un nuevo producto",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  nombre: { type: "string", example: "Producto A" },
+                  fecha: { type: "string", format: "date-time", example: "2026-11-01T09:00:00" },
+                  precio: { type: "number", format: "float", example: 1500.00 },
+                  stock: { type: "integer", example: 10 },
+                },
+                required: ["nombre", "fecha", "precio", "stock"],
               },
             },
           },
         },
       },
     },
-    "/api/edad/{anio}": {
-      get: {
-        tags: ["Nivel 2"],
-        summary: "Calcula tu edad",
+    "/apiI/productos/{id}": {
+      put: {
+        tags: ["PUT"], 
+        summary: "Actualiza un producto existente",
         parameters: [
           {
-            name: "anio",
+            name: "id",
             in: "path",
             required: true,
-            description: "Año de nacimiento",
-            schema: { type: "integer", example: 2000 },
+            description: "ID del producto a actualizar",
+            schema: { type: "integer", example: 1 },
           },
         ],
-        responses: {
-          200: {
-            description: "Edad calculada",
-            content: {
-              "application/json": {
-                example: { anioNacimiento: 2000, anioActual: 2026, edad: 26 },
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  nombre: { type: "string", example: "Producto A" },
+                  fecha: { type: "string", format: "date-time", example: "2026-11-01T09:00:00" },
+                  precio: { type: "number", format: "float", example: 1500.00 },
+                  stock: { type: "integer", example: 10 },
+                },
+                required: ["nombre", "fecha", "precio", "stock"],
               },
             },
           },
-          400: {
-            description: "Año inválido",
+        },
+      },
+    },
+    "/api/productos/{id}": {
+      delete: {
+        tags: ["DELETE"],
+        summary: "Elimina un producto existente",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            description: "ID del producto a eliminar",
+            schema: { type: "integer", example: 1 },
+          },
+        ],
+        responses: {
+          204: {
+            description: "Producto eliminado correctamente",
+          },
+          404: {
+            description: "Producto no encontrado",
             content: {
               "application/json": {
-                example: { error: "El año debe estar entre 1900 y 2026" },
+                example: { error: "No encontrado" },
               },
             },
           },
