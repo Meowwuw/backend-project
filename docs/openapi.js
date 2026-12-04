@@ -24,7 +24,7 @@ module.exports = {
     },
     "/api/yo": {
       get: {
-        tags: ["Nivel 1"],
+        tags: ["General"],
         summary: "Devuelve tu nombre y carrera",
         responses: {
           200: {
@@ -40,7 +40,7 @@ module.exports = {
     },
     "/api/edad/{anio}": {
       get: {
-        tags: ["Nivel 2"],
+        tags: ["General"],
         summary: "Calcula tu edad",
         parameters: [
           {
