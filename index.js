@@ -4,6 +4,8 @@ const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const openapi = require("./docs/openapi");
 const productosController = require("./src/controllers/productos.controllers");
+const { validar } = require("./src/middlewares/validar");
+const { productoSchema } = require("./src/schemas/producto.schema");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -12,8 +14,8 @@ app.use(express.json());
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openapi));
 //POST
-app.post("/api/productos", productosController.crear);
-app.put("/api/productos/:id", productosController.actualizar);
+app.post("/api/productos", validar(productoSchema), productosController.crear);
+app.put("/api/productos/:id", validar(productoSchema), productosController.actualizar);
 app.delete("/api/productos/:id", productosController.eliminar);
 
 app.get("/api/saludo", (req, res) => {

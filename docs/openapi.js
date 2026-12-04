@@ -6,9 +6,9 @@ module.exports = {
     description: "Backend Developer Web · SENATI Pucallpa",
   },
   paths: {
-    "/apiI/productos": {
+    "/api/saludo": {
       get: {
-        tags: ["GET"],
+        tags: ["General"],
         summary: "Devuelve un saludo",
         responses: {
           200: {
@@ -22,9 +22,58 @@ module.exports = {
         },
       },
     },
+    "/api/yo": {
+      get: {
+        tags: ["Nivel 1"],
+        summary: "Devuelve tu nombre y carrera",
+        responses: {
+          200: {
+            description: "Datos del estudiante",
+            content: {
+              "application/json": {
+                example: { nombre: "Juan Pérez", carrera: "Desarrollo de Software" },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/api/edad/{anio}": {
+      get: {
+        tags: ["Nivel 2"],
+        summary: "Calcula tu edad",
+        parameters: [
+          {
+            name: "anio",
+            in: "path",
+            required: true,
+            description: "Año de nacimiento",
+            schema: { type: "integer", example: 2000 },
+          },
+        ],
+        responses: {
+          200: {
+            description: "Edad calculada",
+            content: {
+              "application/json": {
+                example: { anioNacimiento: 2000, anioActual: 2026, edad: 26 },
+              },
+            },
+          },
+          400: {
+            description: "Año inválido",
+            content: {
+              "application/json": {
+                example: { error: "El año debe estar entre 1900 y 2026" },
+              },
+            },
+          },
+        },
+      },
+    },
     "/api/productos": {
       post: {
-        tags: ["POST"],
+        tags: ["Productos"],
         summary: "Crea un nuevo producto",
         requestBody: {
           required: true,
@@ -43,11 +92,31 @@ module.exports = {
             },
           },
         },
+        responses: {
+          201: {
+            description: "Producto creado",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Producto A",
+                  precio: 1500.0,
+                  stock: 10,
+                  fecha: "2026-11-01T09:00:00.000Z",
+                  createdAt: "2026-11-01T09:00:00.000Z",
+                },
+              },
+            },
+          },
+          400: {
+            description: "Datos inválidos",
+          },
+        },
       },
     },
-    "/apiI/productos/{id}": {
+    "/api/productos/{id}": {
       put: {
-        tags: ["PUT"], 
+        tags: ["Productos"],
         summary: "Actualiza un producto existente",
         parameters: [
           {
@@ -75,11 +144,34 @@ module.exports = {
             },
           },
         },
+        responses: {
+          200: {
+            description: "Producto actualizado",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Producto A",
+                  precio: 1500.0,
+                  stock: 10,
+                  fecha: "2026-11-01T09:00:00.000Z",
+                  createdAt: "2026-11-01T09:00:00.000Z",
+                },
+              },
+            },
+          },
+          404: {
+            description: "No encontrado",
+            content: {
+              "application/json": {
+                example: { error: "No encontrado" },
+              },
+            },
+          },
+        },
       },
-    },
-    "/api/productos/{id}": {
       delete: {
-        tags: ["DELETE"],
+        tags: ["Productos"],
         summary: "Elimina un producto existente",
         parameters: [
           {
