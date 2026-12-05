@@ -18,7 +18,7 @@ model Producto {
   precio Float @default(0)
   stock Int @default(0)
   fecha DateTime
-  createdAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Usuario {

@@ -5,7 +5,142 @@ module.exports = {
     version: "1.0.0",
     description: "Backend Developer Web · SENATI Pucallpa",
   },
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+      },
+    },
+  },
   paths: {
+    "/api/auth/register": {
+      post: {
+        tags: ["Auth"],
+        summary: "Registra un nuevo usuario",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  nombre: { type: "string", example: "Juan Pérez" },
+                  email: { type: "string", format: "email", example: "juan@example.com" },
+                  password: { type: "string", format: "password", example: "password123" },
+                },
+                required: ["nombre", "email", "password"],
+              },
+            },
+          },
+        },
+        responses: {
+          201: {
+            description: "Usuario registrado",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Juan Pérez",
+                  email: "juan@example.com",
+                  rol: "usuario",
+                  createdAt: "2026-12-05T09:00:00.000Z",
+                },
+              },
+            },
+          },
+          400: {
+            description: "Datos inválidos",
+            content: {
+              "application/json": {
+                example: {
+                  error: "Datos inválidos",
+                  detalles: [{ campo: "email", mensaje: "Email inválido" }],
+                },
+              },
+            },
+          },
+          409: {
+            description: "El email ya está registrado",
+            content: {
+              "application/json": {
+                example: { error: "El email ya está registrado" },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/api/auth/login": {
+      post: {
+        tags: ["Auth"],
+        summary: "Inicia sesión y devuelve un token JWT",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  email: { type: "string", format: "email", example: "juan@example.com" },
+                  password: { type: "string", format: "password", example: "password123" },
+                },
+                required: ["email", "password"],
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Login exitoso",
+            content: {
+              "application/json": {
+                example: { token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
+              },
+            },
+          },
+          401: {
+            description: "Credenciales inválidas",
+            content: {
+              "application/json": {
+                example: { error: "Credenciales inválidas" },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/api/auth/perfil": {
+      get: {
+        tags: ["Auth"],
+        summary: "Devuelve el perfil del usuario autenticado",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: {
+            description: "Perfil del usuario",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Juan Pérez",
+                  email: "juan@example.com",
+                  rol: "usuario",
+                },
+              },
+            },
+          },
+          401: {
+            description: "Token requerido, inválido o expirado",
+            content: {
+              "application/json": {
+                example: { error: "Token requerido" },
+              },
+            },
+          },
+        },
+      },
+    },
     "/api/saludo": {
       get: {
         tags: ["General"],
@@ -75,6 +210,7 @@ module.exports = {
       post: {
         tags: ["Productos"],
         summary: "Crea un nuevo producto",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -111,6 +247,14 @@ module.exports = {
           400: {
             description: "Datos inválidos",
           },
+          401: {
+            description: "Token requerido, inválido o expirado",
+            content: {
+              "application/json": {
+                example: { error: "Token requerido" },
+              },
+            },
+          },
         },
       },
     },
@@ -118,6 +262,7 @@ module.exports = {
       put: {
         tags: ["Productos"],
         summary: "Actualiza un producto existente",
+        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "id",
@@ -173,6 +318,7 @@ module.exports = {
       delete: {
         tags: ["Productos"],
         summary: "Elimina un producto existente",
+        security: [{ bearerAuth: [] }],
         parameters: [
           {
             name: "id",
