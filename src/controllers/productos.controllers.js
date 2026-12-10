@@ -6,7 +6,15 @@ exports.crear = async (req, res, next) => {
       data: req.body,
     });
     res.status(201).json(nuevo);
-  } catch (err) { next(err); }
+  } catch (err) {
+    if (err.code === "P2003") {
+      return res.status(400).json({
+        error: "La categoría no existe",
+      });
+    }
+    next(err);
+  }
+
 };
 
 exports.actualizar = async (req, res, next) => {

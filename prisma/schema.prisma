@@ -12,10 +12,19 @@ datasource db {
   provider = "postgresql"
 }
 
+model Categoria {
+  id        Int        @id @default(autoincrement())
+  nombre    String     @unique
+  productos Producto[]
+}
+
+
 model Producto {
   id Int @id @default(autoincrement())
   nombre String
   precio Float @default(0)
+  categoriaId Int?
+  categoria   Categoria? @relation(fields: [categoriaId], references: [id])
   stock Int @default(0)
   fecha DateTime
   createdAt DateTime @default(now())
