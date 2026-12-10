@@ -28,6 +28,7 @@ model Producto {
   stock Int @default(0)
   fecha DateTime
   createdAt DateTime @default(now())
+  pedidos PedidoProducto[]
 }
 
 model Usuario {
@@ -37,4 +38,23 @@ model Usuario {
   password  String
   rol       String   @default("usuario")
   createdAt DateTime @default(now())
+  pedidos   Pedido[]
+}
+
+model Pedido {
+  id         Int              @id @default(autoincrement())
+  usuario    Usuario          @relation(fields: [usuarioId], references: [id])
+  usuarioId  Int
+  estado     String           @default("pendiente")
+  items      PedidoProducto[]
+  createdAt  DateTime         @default(now())
+}
+
+model PedidoProducto {
+  id         Int      @id @default(autoincrement())
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id])
+  pedidoId   Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+  productoId Int
+  cantidad   Int      @default(1)
 }
