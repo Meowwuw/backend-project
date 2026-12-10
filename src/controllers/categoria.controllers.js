@@ -25,6 +25,19 @@ exports.obtenerCategoria = async (req, res) => {
   }
 };
 
-//CREAR
+exports.crear = async (req, res) => {
+  try {
+    const nueva = await prisma.categoria.create({
+      data: req.body,
+    });
+    res.status(201).json(nueva);
+  } catch (error) {
+    if (error.code === "P2002") {
+      return res.status(400).json({ error: "Ya existe una categoría con ese nombre" });
+    }
+    res.status(500).json({ error: "Error al crear la categoría" });
+  }
+};
+
 //ELIMINAR
 //ACTUALIZAR
