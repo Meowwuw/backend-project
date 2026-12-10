@@ -207,6 +207,65 @@ module.exports = {
       },
     },
     "/api/productos": {
+      get: {
+        tags: ["Productos"],
+        summary: "Lista productos (paginado y con filtros)",
+        parameters: [
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            description: "Número de página",
+            schema: { type: "integer", example: 1, default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            description: "Cantidad de resultados por página",
+            schema: { type: "integer", example: 10, default: 10 },
+          },
+          {
+            name: "nombre",
+            in: "query",
+            required: false,
+            description: "Filtra por nombre (contiene, sin distinguir mayúsculas/minúsculas)",
+            schema: { type: "string", example: "Producto" },
+          },
+          {
+            name: "categoriaId",
+            in: "query",
+            required: false,
+            description: "Filtra por ID de categoría",
+            schema: { type: "integer", example: 1 },
+          },
+        ],
+        responses: {
+          200: {
+            description: "Lista de productos paginada",
+            content: {
+              "application/json": {
+                example: {
+                  data: [
+                    {
+                      id: 1,
+                      nombre: "Producto A",
+                      precio: 1500.0,
+                      stock: 10,
+                      fecha: "2026-11-01T09:00:00.000Z",
+                      createdAt: "2026-11-01T09:00:00.000Z",
+                      categoria: { id: 1, nombre: "Ropa" },
+                    },
+                  ],
+                  total: 1,
+                  page: 1,
+                  totalPages: 1,
+                },
+              },
+            },
+          },
+        },
+      },
       post: {
         tags: ["Productos"],
         summary: "Crea un nuevo producto",
@@ -259,6 +318,45 @@ module.exports = {
       },
     },
     "/api/productos/{id}": {
+      get: {
+        tags: ["Productos"],
+        summary: "Obtiene un producto por ID",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            description: "ID del producto",
+            schema: { type: "integer", example: 1 },
+          },
+        ],
+        responses: {
+          200: {
+            description: "Producto encontrado",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Producto A",
+                  precio: 1500.0,
+                  stock: 10,
+                  fecha: "2026-11-01T09:00:00.000Z",
+                  createdAt: "2026-11-01T09:00:00.000Z",
+                  categoria: { id: 1, nombre: "Ropa" },
+                },
+              },
+            },
+          },
+          404: {
+            description: "No encontrado",
+            content: {
+              "application/json": {
+                example: { error: "No encontrado" },
+              },
+            },
+          },
+        },
+      },
       put: {
         tags: ["Productos"],
         summary: "Actualiza un producto existente",
@@ -334,6 +432,106 @@ module.exports = {
           },
           404: {
             description: "Producto no encontrado",
+            content: {
+              "application/json": {
+                example: { error: "No encontrado" },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/api/categorias": {
+      get: {
+        tags: ["Categorías"],
+        summary: "Lista todas las categorías",
+        responses: {
+          200: {
+            description: "Lista de categorías",
+            content: {
+              "application/json": {
+                example: [{ id: 1, nombre: "Ropa" }],
+              },
+            },
+          },
+        },
+      },
+      post: {
+        tags: ["Categorías"],
+        summary: "Crea una nueva categoría",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  nombre: { type: "string", example: "Ropa" },
+                },
+                required: ["nombre"],
+              },
+            },
+          },
+        },
+        responses: {
+          201: {
+            description: "Categoría creada",
+            content: {
+              "application/json": {
+                example: { id: 1, nombre: "Ropa" },
+              },
+            },
+          },
+          400: {
+            description: "Datos inválidos o nombre duplicado",
+            content: {
+              "application/json": {
+                example: { error: "Ya existe una categoría con ese nombre" },
+              },
+            },
+          },
+          401: {
+            description: "Token requerido, inválido o expirado",
+            content: {
+              "application/json": {
+                example: { error: "Token requerido" },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/api/categorias/{id}": {
+      get: {
+        tags: ["Categorías"],
+        summary: "Obtiene una categoría por ID, incluyendo sus productos",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            description: "ID de la categoría",
+            schema: { type: "integer", example: 1 },
+          },
+        ],
+        responses: {
+          200: {
+            description: "Categoría encontrada",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Ropa",
+                  productos: [
+                    { id: 1, nombre: "Producto A", precio: 1500.0, stock: 10 },
+                  ],
+                },
+              },
+            },
+          },
+          404: {
+            description: "No encontrado",
             content: {
               "application/json": {
                 example: { error: "No encontrado" },
