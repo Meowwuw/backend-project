@@ -13,9 +13,9 @@ datasource db {
 }
 
 model Categoria {
-  id        Int        @id @default(autoincrement())
-  nombre    String     @unique
-  productos Producto[]
+  id        Int        @id @default(autoincrement()) //5
+  nombre    String     @unique //Ropa
+  productos Producto[] //casaca
 }
 
 
@@ -23,7 +23,7 @@ model Producto {
   id Int @id @default(autoincrement())
   nombre String
   precio Float @default(0)
-  categoriaId Int?
+  categoriaId Int? //5
   categoria   Categoria? @relation(fields: [categoriaId], references: [id])
   stock Int @default(0)
   fecha DateTime
