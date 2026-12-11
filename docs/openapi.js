@@ -19,6 +19,7 @@ module.exports = {
       post: {
         tags: ["Auth"],
         summary: "Registra un nuevo usuario",
+        description: "Acceso público. No requiere autenticación. El rol se asigna automáticamente como \"usuario\".",
         requestBody: {
           required: true,
           content: {
@@ -76,6 +77,7 @@ module.exports = {
       post: {
         tags: ["Auth"],
         summary: "Inicia sesión y devuelve un token JWT",
+        description: "Acceso público. No requiere autenticación.",
         requestBody: {
           required: true,
           content: {
@@ -115,6 +117,7 @@ module.exports = {
       get: {
         tags: ["Auth"],
         summary: "Devuelve el perfil del usuario autenticado",
+        description: "Requiere estar autenticado. Cualquier rol (usuario o admin) puede usarlo.",
         security: [{ bearerAuth: [] }],
         responses: {
           200: {
@@ -210,6 +213,7 @@ module.exports = {
       get: {
         tags: ["Productos"],
         summary: "Lista productos (paginado y con filtros)",
+        description: "Acceso público. No requiere autenticación.",
         parameters: [
           {
             name: "page",
@@ -269,6 +273,7 @@ module.exports = {
       post: {
         tags: ["Productos"],
         summary: "Crea un nuevo producto",
+        description: "Requiere rol admin.",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -281,6 +286,7 @@ module.exports = {
                   fecha: { type: "string", format: "date-time", example: "2026-11-01T09:00:00" },
                   precio: { type: "number", format: "float", example: 1500.00 },
                   stock: { type: "integer", example: 10 },
+                  categoriaId: { type: "integer", example: 1, description: "ID de la categoría (llave foránea)" },
                 },
                 required: ["nombre", "fecha", "precio", "stock"],
               },
@@ -297,6 +303,7 @@ module.exports = {
                   nombre: "Producto A",
                   precio: 1500.0,
                   stock: 10,
+                  categoriaId: 1,
                   fecha: "2026-11-01T09:00:00.000Z",
                   createdAt: "2026-11-01T09:00:00.000Z",
                 },
@@ -304,13 +311,26 @@ module.exports = {
             },
           },
           400: {
-            description: "Datos inválidos",
+            description: "Datos inválidos o la categoría no existe",
+            content: {
+              "application/json": {
+                example: { error: "La categoría no existe" },
+              },
+            },
           },
           401: {
             description: "Token requerido, inválido o expirado",
             content: {
               "application/json": {
                 example: { error: "Token requerido" },
+              },
+            },
+          },
+          403: {
+            description: "No tienes permiso (se requiere rol admin)",
+            content: {
+              "application/json": {
+                example: { error: "No tienes permiso" },
               },
             },
           },
@@ -321,6 +341,7 @@ module.exports = {
       get: {
         tags: ["Productos"],
         summary: "Obtiene un producto por ID",
+        description: "Acceso público. No requiere autenticación.",
         parameters: [
           {
             name: "id",
@@ -360,6 +381,7 @@ module.exports = {
       put: {
         tags: ["Productos"],
         summary: "Actualiza un producto existente",
+        description: "Requiere rol admin.",
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -381,6 +403,7 @@ module.exports = {
                   fecha: { type: "string", format: "date-time", example: "2026-11-01T09:00:00" },
                   precio: { type: "number", format: "float", example: 1500.00 },
                   stock: { type: "integer", example: 10 },
+                  categoriaId: { type: "integer", example: 1, description: "ID de la categoría (llave foránea)" },
                 },
                 required: ["nombre", "fecha", "precio", "stock"],
               },
@@ -397,9 +420,123 @@ module.exports = {
                   nombre: "Producto A",
                   precio: 1500.0,
                   stock: 10,
+                  categoriaId: 1,
                   fecha: "2026-11-01T09:00:00.000Z",
                   createdAt: "2026-11-01T09:00:00.000Z",
                 },
+              },
+            },
+          },
+          400: {
+            description: "Datos inválidos",
+            content: {
+              "application/json": {
+                example: {
+                  error: "Datos inválidos",
+                  detalles: [{ campo: "precio", mensaje: "Debe ser mayor a 0" }],
+                },
+              },
+            },
+          },
+          401: {
+            description: "Token requerido, inválido o expirado",
+            content: {
+              "application/json": {
+                example: { error: "Token requerido" },
+              },
+            },
+          },
+          403: {
+            description: "No tienes permiso (se requiere rol admin)",
+            content: {
+              "application/json": {
+                example: { error: "No tienes permiso" },
+              },
+            },
+          },
+          404: {
+            description: "No encontrado",
+            content: {
+              "application/json": {
+                example: { error: "No encontrado" },
+              },
+            },
+          },
+        },
+      },
+      patch: {
+        tags: ["Productos"],
+        summary: "Actualiza parcialmente un producto existente",
+        description: "Requiere rol admin. Igual que PUT, pero todos los campos son opcionales.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            description: "ID del producto a actualizar",
+            schema: { type: "integer", example: 1 },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  nombre: { type: "string", example: "Producto A" },
+                  fecha: { type: "string", format: "date-time", example: "2026-11-01T09:00:00" },
+                  precio: { type: "number", format: "float", example: 1500.00 },
+                  stock: { type: "integer", example: 10 },
+                  categoriaId: { type: "integer", example: 1, description: "ID de la categoría (llave foránea)" },
+                },
+              },
+              example: { precio: 1800.0, stock: 5 },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Producto actualizado",
+            content: {
+              "application/json": {
+                example: {
+                  id: 1,
+                  nombre: "Producto A",
+                  precio: 1800.0,
+                  stock: 5,
+                  categoriaId: 1,
+                  fecha: "2026-11-01T09:00:00.000Z",
+                  createdAt: "2026-11-01T09:00:00.000Z",
+                },
+              },
+            },
+          },
+          400: {
+            description: "Datos inválidos",
+            content: {
+              "application/json": {
+                example: {
+                  error: "Datos inválidos",
+                  detalles: [{ campo: "precio", mensaje: "Debe ser mayor a 0" }],
+                },
+              },
+            },
+          },
+          401: {
+            description: "Token requerido, inválido o expirado",
+            content: {
+              "application/json": {
+                example: { error: "Token requerido" },
+              },
+            },
+          },
+          403: {
+            description: "No tienes permiso (se requiere rol admin)",
+            content: {
+              "application/json": {
+                example: { error: "No tienes permiso" },
               },
             },
           },
@@ -416,6 +553,7 @@ module.exports = {
       delete: {
         tags: ["Productos"],
         summary: "Elimina un producto existente",
+        description: "Requiere rol admin.",
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -429,6 +567,22 @@ module.exports = {
         responses: {
           204: {
             description: "Producto eliminado correctamente",
+          },
+          401: {
+            description: "Token requerido, inválido o expirado",
+            content: {
+              "application/json": {
+                example: { error: "Token requerido" },
+              },
+            },
+          },
+          403: {
+            description: "No tienes permiso (se requiere rol admin)",
+            content: {
+              "application/json": {
+                example: { error: "No tienes permiso" },
+              },
+            },
           },
           404: {
             description: "Producto no encontrado",
@@ -445,6 +599,7 @@ module.exports = {
       get: {
         tags: ["Categorías"],
         summary: "Lista todas las categorías",
+        description: "Acceso público. No requiere autenticación.",
         responses: {
           200: {
             description: "Lista de categorías",
@@ -459,6 +614,7 @@ module.exports = {
       post: {
         tags: ["Categorías"],
         summary: "Crea una nueva categoría",
+        description: "Requiere estar autenticado. Cualquier rol (usuario o admin) puede usarlo.",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -506,6 +662,7 @@ module.exports = {
       get: {
         tags: ["Categorías"],
         summary: "Obtiene una categoría por ID, incluyendo sus productos",
+        description: "Acceso público. No requiere autenticación.",
         parameters: [
           {
             name: "id",
